@@ -42,7 +42,7 @@ Make sure you have the following installed:
 
 - Git
 - Codex App for macOS or access to Codex Cloud
-- Python 3.9 or newer
+- Python 3.11 or later
 
 ## Repository Structure
 
