@@ -1,6 +1,7 @@
 """Run curl-based API checks against an isolated copy of the application."""
 
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -142,7 +143,6 @@ if __name__ == "__main__":
                                       cwd=temporary, stdout=log, stderr=log)
             previous = Path.cwd()
             try:
-                import os
                 os.chdir(temporary)
                 for _ in range(60):
                     try:
@@ -158,7 +158,13 @@ if __name__ == "__main__":
                 run(base)
             finally:
                 os.chdir(previous)
-                server.terminate()
+                if os.name == "nt":
+                    # The venv launcher can spawn a child Python process that
+                    # keeps the server socket and log open after it is stopped.
+                    subprocess.run(["taskkill", "/PID", str(server.pid), "/T", "/F"],
+                                   capture_output=True, check=True)
+                else:
+                    server.terminate()
                 try:
                     server.wait(timeout=10)
                 except subprocess.TimeoutExpired:
