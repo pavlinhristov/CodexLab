@@ -1,0 +1,217 @@
+[
+  {
+    "name": "Live server health",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Live open filter",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Live done filter",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Live case-insensitive search",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Health endpoint",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Interactive documentation",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "OpenAPI schema",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "List tasks",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Create high priority task",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Retrieve created high priority task",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Create low priority task",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Retrieve created low priority task",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Creation defaults",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Sequential unique task IDs",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Complete task",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Completion persists across separate GET",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Completion persisted on disk",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Unfiltered list preserves all records",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Creating and completing test tasks preserves existing records",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "open status filter",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "done status filter",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Case-insensitive title search",
+    "passed": true,
+    "detail": "expected IDs [6], got [6]"
+  },
+  {
+    "name": "Case-insensitive description search",
+    "passed": true,
+    "detail": "expected IDs [7], got [7]"
+  },
+  {
+    "name": "Search with no matches",
+    "passed": true,
+    "detail": "expected IDs [], got []"
+  },
+  {
+    "name": "Combined search and status",
+    "passed": true,
+    "detail": "expected IDs [7], got [7]"
+  },
+  {
+    "name": "Title substring search",
+    "passed": true,
+    "detail": "expected IDs [6], got [6]"
+  },
+  {
+    "name": "Description substring search",
+    "passed": true,
+    "detail": "expected IDs [7], got [7]"
+  },
+  {
+    "name": "Completed task matches done search",
+    "passed": true,
+    "detail": "expected IDs [6], got [6]"
+  },
+  {
+    "name": "Open search excludes completed matching task",
+    "passed": true,
+    "detail": "expected IDs [], got []"
+  },
+  {
+    "name": "Done search excludes open matching task",
+    "passed": true,
+    "detail": "expected IDs [], got []"
+  },
+  {
+    "name": "Unknown task",
+    "passed": true,
+    "detail": "HTTP 404"
+  },
+  {
+    "name": "Complete unknown task",
+    "passed": true,
+    "detail": "HTTP 404"
+  },
+  {
+    "name": "Invalid task ID",
+    "passed": true,
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "Invalid status",
+    "passed": true,
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "Empty search query",
+    "passed": true,
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "Missing title",
+    "passed": true,
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "Title too short",
+    "passed": true,
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "Title too long",
+    "passed": true,
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "Description too long",
+    "passed": true,
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "Invalid priority",
+    "passed": true,
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "Rejected requests leave data unchanged",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Original task file unchanged",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "Live server still available",
+    "passed": true,
+    "detail": ""
+  }
+]
