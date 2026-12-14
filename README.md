@@ -310,6 +310,14 @@ Suggested Codex prompts:
 
 ## Verification
 
+Run the automated regression tests after completing the fixes and search feature:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests use temporary JSON storage, so they do not change `data/tasks.json`.
+
 Use the commands below after you finish the lab, or ask Codex to run them and summarize the results.
 
 Suggested verification prompt:
