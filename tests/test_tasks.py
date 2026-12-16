@@ -32,8 +32,12 @@ class TaskBehaviorTests(unittest.TestCase):
 
     def test_search_and_combined_filters(self):
         self.assertEqual([t['id'] for t in service.list_tasks(q='launch')], [1, 2])
+        self.assertEqual([t['id'] for t in service.list_tasks(q='UNCH PL')], [1])
+        self.assertEqual([t['id'] for t in service.list_tasks(q='unch REP')], [2])
         self.assertEqual([t['id'] for t in service.list_tasks(q='NOT FOUND')], [])
         self.assertEqual([t['id'] for t in service.list_tasks(status='done', q='launch')], [2])
+        self.assertEqual([t['id'] for t in service.list_tasks()], [1, 2])
+        self.assertEqual([t['id'] for t in service.list_tasks(status='open')], [1])
 
 
 if __name__ == '__main__':
