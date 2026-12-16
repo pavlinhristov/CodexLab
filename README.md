@@ -310,6 +310,14 @@ Suggested Codex prompts:
 
 ## Verification
 
+### MCP task tools
+
+The project also exposes a local MCP server over stdio. Install the project requirements, then configure your MCP client to run the virtual environment's Python executable with arguments `-m app.mcp_server` and the repository root as its working directory. For example, on Windows the executable is `.venv\\Scripts\\python.exe`; on macOS or Linux it is `.venv/bin/python`.
+
+The server provides `list_tasks`, `get_task`, `create_task`, and `complete_task`. It accesses the same `data/tasks.json` file as the API; creating and completing tasks modify that file. It does not need the FastAPI server to be running.
+
+Read-only GitHub tools search repositories and issues and retrieve repository and pull request details. Install GitHub CLI (`gh`) and sign in with `gh auth login` for the account running the MCP server. Access is limited to that account's permissions. GitHub write operations and Jira are not included.
+
 Use the commands below after you finish the lab, or ask Codex to run them and summarize the results.
 
 Suggested verification prompt:
