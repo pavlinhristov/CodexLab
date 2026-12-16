@@ -41,9 +41,9 @@ def _repository(repo: str) -> str:
 
 
 @mcp.tool()
-def list_tasks(status: Literal["open", "done"] | None = None, q: Annotated[str | None, Field(min_length=1)] = None) -> list[dict]:
+def list_tasks(status: Literal["open", "done"] | None = None, q: Annotated[str | None, Field(min_length=1)] = None, priority: Literal["low", "medium", "high"] | None = None, sort: Literal["priority"] | None = None) -> list[dict]:
     """List tasks, optionally filtering by status and text in title or description."""
-    return service.list_tasks(status=status, q=q)
+    return service.list_tasks(status=status, q=q, priority=priority, sort=sort)
 
 
 @mcp.tool()
@@ -69,6 +69,33 @@ def complete_task(task_id: int) -> dict:
     if task is None:
         raise ValueError("Task not found")
     return task
+
+
+@mcp.tool()
+def update_task(task_id: int, title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium") -> dict:
+    """Replace a task's editable fields."""
+    payload = TaskCreate(title=title, description=description, priority=priority)
+    task = service.update_task(task_id, payload.model_dump())
+    if task is None:
+        raise ValueError("Task not found")
+    return task
+
+
+@mcp.tool()
+def reopen_task(task_id: int) -> dict:
+    """Reopen a completed task and clear its completion timestamp."""
+    task = service.reopen_task(task_id)
+    if task is None:
+        raise ValueError("Task not found")
+    return task
+
+
+@mcp.tool()
+def delete_task(task_id: int) -> str:
+    """Permanently delete a task by ID."""
+    if not service.delete_task(task_id):
+        raise ValueError("Task not found")
+    return "Task deleted"
 
 
 @mcp.tool()

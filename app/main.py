@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import Task, TaskCreate, TaskStatus
-from .service import complete_task, create_task, get_task, list_tasks
+from .schemas import Task, TaskCreate, TaskPriority, TaskStatus
+from .service import complete_task, create_task, delete_task, get_task, list_tasks, reopen_task, update_task
 
 
 app = FastAPI(
@@ -38,8 +39,10 @@ def read_tasks(
         min_length=1,
         description="Case-insensitive text search across title and description.",
     ),
+    priority: TaskPriority | None = Query(default=None),
+    sort: Literal["priority"] | None = Query(default=None),
 ) -> list[Task]:
-    return list_tasks(status=status, q=q)
+    return list_tasks(status=status, q=q, priority=priority, sort=sort)
 
 
 @app.get("/tasks/{task_id}", response_model=Task)
@@ -61,3 +64,26 @@ def complete_existing_task(task_id: int) -> Task:
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     return task
+
+
+@app.put("/tasks/{task_id}", response_model=Task)
+def edit_task(task_id: int, payload: TaskCreate) -> Task:
+    task = update_task(task_id, payload.model_dump())
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+
+@app.post("/tasks/{task_id}/reopen", response_model=Task)
+def reopen_existing_task(task_id: int) -> Task:
+    task = reopen_task(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+
+@app.delete("/tasks/{task_id}", status_code=204)
+def delete_existing_task(task_id: int) -> Response:
+    if not delete_task(task_id):
+        raise HTTPException(status_code=404, detail="Task not found")
+    return Response(status_code=204)

@@ -2,7 +2,11 @@ const tasksEl = document.querySelector('#tasks');
 const message = document.querySelector('#message');
 const form = document.querySelector('#task-form');
 const search = document.querySelector('#search');
+const priorityFilter = document.querySelector('#priority-filter');
+const sort = document.querySelector('#sort');
+const cancelEdit = document.querySelector('#cancel-edit');
 let status = '';
+let editingId = null;
 let requestNumber = 0;
 
 document.querySelector('#today').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
@@ -13,7 +17,7 @@ async function request(url, options) {
     const body = await response.json().catch(() => ({}));
     throw new Error(typeof body.detail === 'string' ? body.detail : `Request failed (${response.status}).`);
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
 function render(tasks) {
@@ -32,12 +36,11 @@ function render(tasks) {
     const button = document.createElement('button');
     button.className = `check${task.status === 'done' ? ' done' : ''}`;
     button.type = 'button';
-    button.setAttribute('aria-label', task.status === 'done' ? `${task.title} is complete` : `Complete ${task.title}`);
-    button.disabled = task.status === 'done';
+    button.setAttribute('aria-label', task.status === 'done' ? `Reopen ${task.title}` : `Complete ${task.title}`);
     button.textContent = task.status === 'done' ? '✓' : '';
     button.addEventListener('click', async () => {
       button.disabled = true;
-      try { await request(`/tasks/${task.id}/complete`, { method: 'POST' }); await refresh(); }
+      try { await request(`/tasks/${task.id}/${task.status === 'done' ? 'reopen' : 'complete'}`, { method: 'POST' }); await refresh(); }
       catch (error) { showError(error); button.disabled = false; }
     });
     const content = document.createElement('div'); content.className = 'task-content';
@@ -48,7 +51,20 @@ function render(tasks) {
     const created = document.createElement('span'); created.textContent = `Added ${new Date(task.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
     meta.append(priority, created); content.append(title, description, meta);
     const number = document.createElement('span'); number.className = 'task-number'; number.textContent = `#${String(task.id).padStart(2, '0')}`;
-    row.append(button, content, number); tasksEl.append(row);
+    const actions = document.createElement('div'); actions.className = 'task-actions';
+    const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit'; edit.setAttribute('aria-label', `Edit ${task.title}`);
+    edit.addEventListener('click', () => {
+      editingId = task.id; form.elements.title.value = task.title; form.elements.description.value = task.description; form.elements.priority.value = task.priority;
+      document.querySelector('#form-heading').textContent = 'Edit task'; form.querySelector('button[type=submit]').textContent = 'Save changes'; cancelEdit.hidden = false; form.elements.title.focus();
+    });
+    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete ${task.title}`);
+    remove.addEventListener('click', async () => {
+      if (!window.confirm(`Delete “${task.title}”? This cannot be undone.`)) return;
+      remove.disabled = true;
+      try { await request(`/tasks/${task.id}`, { method: 'DELETE' }); if (editingId === task.id) resetForm(); await refresh(); }
+      catch (error) { showError(error); remove.disabled = false; }
+    });
+    actions.append(edit, remove); row.append(button, content, number, actions); tasksEl.append(row);
   }
 }
 
@@ -59,6 +75,8 @@ async function refresh() {
   const params = new URLSearchParams();
   if (status) params.set('status', status);
   if (search.value.trim()) params.set('q', search.value.trim());
+  if (priorityFilter.value) params.set('priority', priorityFilter.value);
+  if (sort.value) params.set('sort', sort.value);
   try {
     const [all, filtered] = await Promise.all([request('/tasks'), request(`/tasks${params.size ? `?${params}` : ''}`)]);
     if (current !== requestNumber) return;
@@ -77,12 +95,20 @@ document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', (
 }));
 let timer;
 search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 200); });
+priorityFilter.addEventListener('change', refresh);
+sort.addEventListener('change', refresh);
+function resetForm() {
+  editingId = null; form.reset(); document.querySelector('#form-heading').textContent = 'Add a new task';
+  form.querySelector('button[type=submit]').textContent = 'Add to my list'; cancelEdit.hidden = true;
+}
+cancelEdit.addEventListener('click', resetForm);
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const submit = form.querySelector('button[type=submit]'); submit.disabled = true;
   try {
-    await request('/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: form.elements.title.value, description: form.elements.description.value, priority: form.elements.priority.value }) });
-    form.reset(); status = ''; search.value = '';
+    const isEditing = editingId !== null;
+    await request(isEditing ? `/tasks/${editingId}` : '/tasks', { method: isEditing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: form.elements.title.value, description: form.elements.description.value, priority: form.elements.priority.value }) });
+    resetForm(); status = ''; search.value = ''; priorityFilter.value = '';
     document.querySelectorAll('.tab').forEach(item => { const active = item.dataset.status === ''; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
     await refresh();
   } catch (error) { showError(error); }
