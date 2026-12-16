@@ -132,6 +132,8 @@ The API will be available at:
 - `http://127.0.0.1:8000`
 - Interactive docs: `http://127.0.0.1:8000/docs`
 
+Open the root URL to use the task dashboard. You can create tasks, filter or search the list, and mark open tasks complete. Changes are saved in `data/tasks.json`.
+
 Suggested Codex prompt:
 
 - `Start the FastAPI app and confirm the local URL I should use for testing.`
