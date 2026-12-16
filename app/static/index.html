@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taskboard — CodexLab</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="logo">✳</span> taskboard <span class="brand-label">/ CODEXLAB</span></div><a href="/docs">API docs <span aria-hidden="true">↗</span></a></header>
+  <main class="layout">
+    <section class="workspace" aria-labelledby="page-title">
+      <div class="eyebrow"><span></span> YOUR WORKSPACE</div>
+      <div class="heading"><div><h1 id="page-title">Make space for<br><em>what matters.</em></h1><p>A little clarity goes a long way. Keep track of the work in front of you.</p></div><div class="date" id="today"></div></div>
+      <div class="stats" aria-label="Task summary"><div><span>ALL TASKS</span><strong id="count-all">—</strong></div><div><span>IN PROGRESS</span><strong id="count-open">—</strong></div><div><span>COMPLETED</span><strong id="count-done">—</strong></div><div class="stats-note">Small steps.<br><b>Real progress.</b> <span>↗</span></div></div>
+      <div class="section-head"><div><span class="kicker">THE LIST</span><h2>Your tasks <span id="visible-count"></span></h2></div></div>
+      <div class="toolbar"><div class="tabs" role="group" aria-label="Filter by status"><button class="tab active" data-status="" aria-pressed="true">All tasks</button><button class="tab" data-status="open" aria-pressed="false">Open</button><button class="tab" data-status="done" aria-pressed="false">Done</button></div><label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">Search tasks</span><input id="search" type="search" placeholder="Search tasks..."></label></div>
+      <div id="message" role="status" aria-live="polite"></div><div id="tasks" class="tasks" aria-live="polite"></div>
+    </section>
+    <aside class="sidebar"><div class="side-intro"><span class="side-icon">✳</span><span>LET'S GET THINGS DONE</span></div><h2>A fresh start<br><em>begins here.</em></h2><p>Every great accomplishment starts with a single task.</p><div class="side-divider"></div><h3>Add a new task <span>↗</span></h3><p class="form-hint">Get it out of your head and onto the list.</p>
+      <form id="task-form"><label for="title">TASK NAME <span>*</span></label><input id="title" name="title" placeholder="What needs to get done?" required minlength="3" maxlength="80"><label for="description">DESCRIPTION <small>OPTIONAL</small></label><textarea id="description" name="description" placeholder="Add a little more detail..." maxlength="200" rows="4"></textarea><label for="priority">PRIORITY</label><select id="priority" name="priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select><button type="submit" class="add-button">Add to my list <span>↗</span></button></form>
+      <div class="side-footer"><span>✦</span><p>One thing at a time.<br><b>You've got this.</b></p></div>
+    </aside>
+  </main>
+  <footer><span>© CODEXLAB TASKBOARD</span><span>MADE FOR MAKING PROGRESS <span class="footer-star">✳</span></span></footer>
+</body>
+</html>
