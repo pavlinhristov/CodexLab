@@ -132,6 +132,8 @@ The API will be available at:
 - `http://127.0.0.1:8000`
 - Interactive docs: `http://127.0.0.1:8000/docs`
 
+Open the root URL to use the task dashboard. You can create, edit, reopen, and delete tasks; filter by status or priority; search; and sort by priority. Deletion is permanent and requires confirmation in the dashboard. Changes are saved in `data/tasks.json`.
+
 Suggested Codex prompt:
 
 - `Start the FastAPI app and confirm the local URL I should use for testing.`
@@ -309,6 +311,14 @@ Suggested Codex prompts:
 - `Prepare this repo for a pull request by summarizing the user-visible and code-level changes.`
 
 ## Verification
+
+### MCP task tools
+
+The project also exposes a local MCP server over stdio. Install the project requirements, then configure your MCP client to run the virtual environment's Python executable with arguments `-m app.mcp_server` and the repository root as its working directory. For example, on Windows the executable is `.venv\\Scripts\\python.exe`; on macOS or Linux it is `.venv/bin/python`.
+
+The server provides `list_tasks`, `get_task`, `create_task`, `update_task`, `complete_task`, `reopen_task`, and `delete_task`. It accesses the same `data/tasks.json` file as the API; write operations modify that file, and deletion is permanent. It does not need the FastAPI server to be running.
+
+Read-only GitHub tools search repositories and issues and retrieve repository and pull request details. Install GitHub CLI (`gh`) and sign in with `gh auth login` for the account running the MCP server. Access is limited to that account's permissions. GitHub write operations and Jira are not included.
 
 Use the commands below after you finish the lab, or ask Codex to run them and summarize the results.
 
