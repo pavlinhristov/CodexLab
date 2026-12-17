@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -41,7 +42,7 @@ def _repository(repo: str) -> str:
 
 
 @mcp.tool()
-def list_tasks(status: Literal["open", "done"] | None = None, q: Annotated[str | None, Field(min_length=1)] = None, priority: Literal["low", "medium", "high"] | None = None, sort: Literal["priority"] | None = None) -> list[dict]:
+def list_tasks(status: Literal["open", "done"] | None = None, q: Annotated[str | None, Field(min_length=1)] = None, priority: Literal["low", "medium", "high"] | None = None, sort: Literal["priority", "due_date"] | None = None) -> list[dict]:
     """List tasks, optionally filtering by status and text in title or description."""
     return service.list_tasks(status=status, q=q, priority=priority, sort=sort)
 
@@ -56,10 +57,10 @@ def get_task(task_id: int) -> dict:
 
 
 @mcp.tool()
-def create_task(title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium") -> dict:
+def create_task(title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium", due_date: date | None = None) -> dict:
     """Create a task and save it to the local task file."""
-    payload = TaskCreate(title=title, description=description, priority=priority)
-    return service.create_task(payload.model_dump())
+    payload = TaskCreate(title=title, description=description, priority=priority, due_date=due_date)
+    return service.create_task(payload.model_dump(mode="json"))
 
 
 @mcp.tool()
@@ -72,10 +73,10 @@ def complete_task(task_id: int) -> dict:
 
 
 @mcp.tool()
-def update_task(task_id: int, title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium") -> dict:
+def update_task(task_id: int, title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium", due_date: date | None = None) -> dict:
     """Replace a task's editable fields."""
-    payload = TaskCreate(title=title, description=description, priority=priority)
-    task = service.update_task(task_id, payload.model_dump())
+    payload = TaskCreate(title=title, description=description, priority=priority, due_date=due_date)
+    task = service.update_task(task_id, payload.model_dump(mode="json"))
     if task is None:
         raise ValueError("Task not found")
     return task

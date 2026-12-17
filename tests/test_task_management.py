@@ -52,6 +52,16 @@ class TaskManagementTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.get('/tasks', params={'priority': 'urgent'})).status_code, 422)
         self.assertEqual((await self.client.put(f'/tasks/{low}', json={'title': 'x'})).status_code, 422)
 
+    async def test_due_dates_validate_persist_and_sort(self):
+        first = await self.client.post('/tasks', json={'title': 'Later task', 'due_date': '2030-05-01'})
+        second = await self.client.post('/tasks', json={'title': 'Earlier task', 'due_date': '2030-01-01'})
+        undated = await self.client.post('/tasks', json={'title': 'Undated task'})
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual((await self.client.get(f"/tasks/{first.json()['id']}")).json()['due_date'], '2030-05-01')
+        ordered = (await self.client.get('/tasks', params={'sort': 'due_date'})).json()
+        self.assertEqual([t['id'] for t in ordered], [second.json()['id'], first.json()['id'], undated.json()['id']])
+        self.assertEqual((await self.client.post('/tasks', json={'title': 'Invalid date', 'due_date': 'not-a-date'})).status_code, 422)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -5,6 +5,7 @@ const search = document.querySelector('#search');
 const priorityFilter = document.querySelector('#priority-filter');
 const sort = document.querySelector('#sort');
 const cancelEdit = document.querySelector('#cancel-edit');
+sort.add(new Option('Due date: soonest first', 'due_date'));
 let status = '';
 let editingId = null;
 let requestNumber = 0;
@@ -50,11 +51,18 @@ function render(tasks) {
     const priority = document.createElement('span'); priority.className = `priority ${task.priority}`; priority.textContent = task.priority;
     const created = document.createElement('span'); created.textContent = `Added ${new Date(task.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
     meta.append(priority, created); content.append(title, description, meta);
+    if (task.due_date) {
+      const due = document.createElement('span');
+      const today = new Date();
+      const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      due.textContent = `Due ${task.due_date}${task.status === 'open' && task.due_date < localDate ? ' · Overdue' : ''}`;
+      meta.append(due);
+    }
     const number = document.createElement('span'); number.className = 'task-number'; number.textContent = `#${String(task.id).padStart(2, '0')}`;
     const actions = document.createElement('div'); actions.className = 'task-actions';
     const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit'; edit.setAttribute('aria-label', `Edit ${task.title}`);
     edit.addEventListener('click', () => {
-      editingId = task.id; form.elements.title.value = task.title; form.elements.description.value = task.description; form.elements.priority.value = task.priority;
+      editingId = task.id; form.elements.title.value = task.title; form.elements.description.value = task.description; form.elements.priority.value = task.priority; form.elements.due_date.value = task.due_date || '';
       document.querySelector('#form-heading').textContent = 'Edit task'; form.querySelector('button[type=submit]').textContent = 'Save changes'; cancelEdit.hidden = false; form.elements.title.focus();
     });
     const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete ${task.title}`);
@@ -107,7 +115,7 @@ form.addEventListener('submit', async event => {
   const submit = form.querySelector('button[type=submit]'); submit.disabled = true;
   try {
     const isEditing = editingId !== null;
-    await request(isEditing ? `/tasks/${editingId}` : '/tasks', { method: isEditing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: form.elements.title.value, description: form.elements.description.value, priority: form.elements.priority.value }) });
+    await request(isEditing ? `/tasks/${editingId}` : '/tasks', { method: isEditing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: form.elements.title.value, description: form.elements.description.value, priority: form.elements.priority.value, due_date: form.elements.due_date.value || null }) });
     resetForm(); status = ''; search.value = ''; priorityFilter.value = '';
     document.querySelectorAll('.tab').forEach(item => { const active = item.dataset.status === ''; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
     await refresh();

@@ -40,7 +40,7 @@ def read_tasks(
         description="Case-insensitive text search across title and description.",
     ),
     priority: TaskPriority | None = Query(default=None),
-    sort: Literal["priority"] | None = Query(default=None),
+    sort: Literal["priority", "due_date"] | None = Query(default=None),
 ) -> list[Task]:
     return list_tasks(status=status, q=q, priority=priority, sort=sort)
 
@@ -55,7 +55,7 @@ def read_task(task_id: int) -> Task:
 
 @app.post("/tasks", response_model=Task, status_code=201)
 def add_task(payload: TaskCreate) -> Task:
-    return create_task(payload.model_dump())
+    return create_task(payload.model_dump(mode="json"))
 
 
 @app.post("/tasks/{task_id}/complete", response_model=Task)
@@ -68,7 +68,7 @@ def complete_existing_task(task_id: int) -> Task:
 
 @app.put("/tasks/{task_id}", response_model=Task)
 def edit_task(task_id: int, payload: TaskCreate) -> Task:
-    task = update_task(task_id, payload.model_dump())
+    task = update_task(task_id, payload.model_dump(mode="json"))
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     return task

@@ -28,6 +28,8 @@ def list_tasks(status: str | None = None, q: str | None = None, priority: str | 
     if sort == "priority":
         ranks = {"high": 0, "medium": 1, "low": 2}
         filtered.sort(key=lambda task: ranks[task["priority"]])
+    elif sort == "due_date":
+        filtered.sort(key=lambda task: (task.get("due_date") is None, task.get("due_date") or ""))
     return filtered
 
 
@@ -46,6 +48,7 @@ def create_task(payload: dict[str, Any]) -> dict[str, Any]:
         "description": payload["description"],
         "status": "open",
         "priority": payload["priority"],
+        "due_date": payload.get("due_date"),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "completed_at": None,
     }
