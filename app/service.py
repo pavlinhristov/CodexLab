@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from .store import load_tasks, next_task_id, save_tasks
 
 
-def list_tasks(status: Optional[str] = None, q: Optional[str] = None) -> list[dict[str, Any]]:
+def list_tasks(status: str | None = None, q: str | None = None) -> list[dict[str, Any]]:
     """Return task records, optionally filtered by status and search text."""
     tasks = load_tasks()
     search_text = q.casefold() if q else ""
@@ -27,7 +27,7 @@ def list_tasks(status: Optional[str] = None, q: Optional[str] = None) -> list[di
     return filtered
 
 
-def get_task(task_id: int) -> Optional[dict[str, Any]]:
+def get_task(task_id: int) -> dict[str, Any] | None:
     """Find a single task by ID."""
     tasks = load_tasks()
     return next((task for task in tasks if task["id"] == task_id), None)
@@ -50,7 +50,7 @@ def create_task(payload: dict[str, Any]) -> dict[str, Any]:
     return task
 
 
-def complete_task(task_id: int) -> Optional[dict[str, Any]]:
+def complete_task(task_id: int) -> dict[str, Any] | None:
     """Mark a task as completed."""
     tasks = load_tasks()
 
