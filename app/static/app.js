@@ -5,6 +5,14 @@ const search = document.querySelector('#search');
 const priorityFilter = document.querySelector('#priority-filter');
 const sort = document.querySelector('#sort');
 const cancelEdit = document.querySelector('#cancel-edit');
+const projectInput = document.createElement('input'); projectInput.name = 'project'; projectInput.placeholder = 'Project (optional)'; projectInput.maxLength = 80;
+const tagsInput = document.createElement('input'); tagsInput.name = 'tags'; tagsInput.placeholder = 'Tags, separated by commas';
+const projectLabel = document.createElement('label'); projectLabel.textContent = 'PROJECT';
+const tagsLabel = document.createElement('label'); tagsLabel.textContent = 'TAGS';
+form.querySelector('.add-button').before(projectLabel, projectInput, tagsLabel, tagsInput);
+const projectFilter = document.createElement('input'); projectFilter.placeholder = 'Filter project'; projectFilter.setAttribute('aria-label', 'Filter project');
+const tagFilter = document.createElement('input'); tagFilter.placeholder = 'Filter tag'; tagFilter.setAttribute('aria-label', 'Filter tag');
+document.querySelector('.filters').append(projectFilter, tagFilter);
 let status = '';
 let editingId = null;
 let requestNumber = 0;
@@ -50,11 +58,12 @@ function render(tasks) {
     const priority = document.createElement('span'); priority.className = `priority ${task.priority}`; priority.textContent = task.priority;
     const created = document.createElement('span'); created.textContent = `Added ${new Date(task.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
     meta.append(priority, created); content.append(title, description, meta);
+    if (task.project || (task.tags || []).length) { const groups = document.createElement('span'); groups.textContent = [task.project, ...(task.tags || []).map(tag => `#${tag}`)].filter(Boolean).join(' · '); meta.append(groups); }
     const number = document.createElement('span'); number.className = 'task-number'; number.textContent = `#${String(task.id).padStart(2, '0')}`;
     const actions = document.createElement('div'); actions.className = 'task-actions';
     const edit = document.createElement('button'); edit.type = 'button'; edit.textContent = 'Edit'; edit.setAttribute('aria-label', `Edit ${task.title}`);
     edit.addEventListener('click', () => {
-      editingId = task.id; form.elements.title.value = task.title; form.elements.description.value = task.description; form.elements.priority.value = task.priority;
+      editingId = task.id; form.elements.title.value = task.title; form.elements.description.value = task.description; form.elements.priority.value = task.priority; projectInput.value = task.project || ''; tagsInput.value = (task.tags || []).join(', ');
       document.querySelector('#form-heading').textContent = 'Edit task'; form.querySelector('button[type=submit]').textContent = 'Save changes'; cancelEdit.hidden = false; form.elements.title.focus();
     });
     const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete ${task.title}`);
@@ -76,6 +85,8 @@ async function refresh() {
   if (status) params.set('status', status);
   if (search.value.trim()) params.set('q', search.value.trim());
   if (priorityFilter.value) params.set('priority', priorityFilter.value);
+  if (projectFilter.value.trim()) params.set('project', projectFilter.value.trim());
+  if (tagFilter.value.trim()) params.set('tag', tagFilter.value.trim());
   if (sort.value) params.set('sort', sort.value);
   try {
     const [all, filtered] = await Promise.all([request('/tasks'), request(`/tasks${params.size ? `?${params}` : ''}`)]);
@@ -97,6 +108,8 @@ let timer;
 search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 200); });
 priorityFilter.addEventListener('change', refresh);
 sort.addEventListener('change', refresh);
+projectFilter.addEventListener('change', refresh);
+tagFilter.addEventListener('change', refresh);
 function resetForm() {
   editingId = null; form.reset(); document.querySelector('#form-heading').textContent = 'Add a new task';
   form.querySelector('button[type=submit]').textContent = 'Add to my list'; cancelEdit.hidden = true;
@@ -107,7 +120,7 @@ form.addEventListener('submit', async event => {
   const submit = form.querySelector('button[type=submit]'); submit.disabled = true;
   try {
     const isEditing = editingId !== null;
-    await request(isEditing ? `/tasks/${editingId}` : '/tasks', { method: isEditing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: form.elements.title.value, description: form.elements.description.value, priority: form.elements.priority.value }) });
+    await request(isEditing ? `/tasks/${editingId}` : '/tasks', { method: isEditing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: form.elements.title.value, description: form.elements.description.value, priority: form.elements.priority.value, project: projectInput.value.trim(), tags: tagsInput.value.split(',').map(tag => tag.trim()).filter(Boolean) }) });
     resetForm(); status = ''; search.value = ''; priorityFilter.value = '';
     document.querySelectorAll('.tab').forEach(item => { const active = item.dataset.status === ''; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
     await refresh();

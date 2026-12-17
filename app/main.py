@@ -40,9 +40,11 @@ def read_tasks(
         description="Case-insensitive text search across title and description.",
     ),
     priority: TaskPriority | None = Query(default=None),
+    project: str | None = Query(default=None, min_length=1),
+    tag: str | None = Query(default=None, min_length=1),
     sort: Literal["priority"] | None = Query(default=None),
 ) -> list[Task]:
-    return list_tasks(status=status, q=q, priority=priority, sort=sort)
+    return list_tasks(status=status, q=q, priority=priority, sort=sort, project=project, tag=tag)
 
 
 @app.get("/tasks/{task_id}", response_model=Task)

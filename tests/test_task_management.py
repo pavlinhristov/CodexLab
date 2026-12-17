@@ -52,6 +52,15 @@ class TaskManagementTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.get('/tasks', params={'priority': 'urgent'})).status_code, 422)
         self.assertEqual((await self.client.put(f'/tasks/{low}', json={'title': 'x'})).status_code, 422)
 
+    async def test_project_and_tags_filter_and_persist(self):
+        response = await self.client.post('/tasks', json={'title': 'Workshop plan', 'project': 'Launch', 'tags': ['Planning', 'Team']})
+        self.assertEqual(response.status_code, 201)
+        task_id = response.json()['id']
+        self.assertEqual((await self.client.get(f'/tasks/{task_id}')).json()['tags'], ['Planning', 'Team'])
+        results = (await self.client.get('/tasks', params={'project': 'launch', 'tag': 'planning', 'status': 'open'})).json()
+        self.assertEqual([task['id'] for task in results], [task_id])
+        self.assertEqual((await self.client.get('/tasks', params={'tag': 'missing'})).json(), [])
+
 
 if __name__ == '__main__':
     unittest.main()
