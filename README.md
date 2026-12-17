@@ -247,7 +247,7 @@ Update `GET /tasks` so that the optional `q` query parameter filters tasks by:
 
 Requirements:
 
-- matching should be case-insensitive
+- matching should be case-sensitive
 - the search should return tasks where `q` appears anywhere in the title or description
 - it should work together with the `status` filter
 - if `q` is omitted, existing behavior should stay the same
@@ -261,9 +261,9 @@ curl "http://127.0.0.1:8000/tasks?status=open&q=plan"
 
 Suggested Codex prompts:
 
-- `Implement the q search filter for GET /tasks, including case-insensitive matching across title and description, then verify it with curl requests.`
+- `Implement the q search filter for GET /tasks, including case-sensitive matching across title and description, then verify it with curl requests.`
 - `Propose the smallest clean implementation for the q filter, apply it, and test that it works with the status filter.`
-- `Add case-insensitive search across title and description in the task service and show me the final diff.`
+- `Add case-sensitive search across title and description in the task service and show me the final diff.`
 
 What Codex should do for you in this task:
 
@@ -309,6 +309,14 @@ Suggested Codex prompts:
 - `Prepare this repo for a pull request by summarizing the user-visible and code-level changes.`
 
 ## Verification
+
+Run the automated status-filter and search tests from the repository root:
+
+```bash
+python -B -m unittest discover -s tests -v
+```
+
+Use your virtual environment's Python executable. These tests isolate task storage.
 
 Use the commands below after you finish the lab, or ask Codex to run them and summarize the results.
 
@@ -359,7 +367,7 @@ curl "http://127.0.0.1:8000/tasks?status=open&q=plan"
 Expected result:
 
 - each request returns only tasks whose title or description matches the query
-- search remains case-insensitive
+- search remains case-sensitive
 - combined filters behave correctly
 
 If you are using Codex Cloud, you can use the same prompts. Codex should still inspect the repository, edit files, and run the verification commands in the workspace environment.
