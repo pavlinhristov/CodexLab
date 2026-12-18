@@ -87,3 +87,19 @@ def delete_existing_task(task_id: int) -> Response:
     if not delete_task(task_id):
         raise HTTPException(status_code=404, detail="Task not found")
     return Response(status_code=204)
+
+
+@app.get('/tasks/{task_id}/github')
+def github_status(task_id: int) -> dict:
+    from .mcp_server import _github
+    task = get_task(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail='Task not found')
+    url = task.get('github_url')
+    if not url:
+        raise HTTPException(status_code=404, detail='Task has no GitHub link')
+    try:
+        issue = _github('api', 'repos/' + '/'.join(url.split('/')[3:5]) + '/issues/' + url.split('/')[-1])
+        return {'title': issue['title'], 'state': issue['state'], 'url': url}
+    except (RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc

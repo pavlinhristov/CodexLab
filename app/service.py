@@ -46,6 +46,7 @@ def create_task(payload: dict[str, Any]) -> dict[str, Any]:
         "description": payload["description"],
         "status": "open",
         "priority": payload["priority"],
+        "github_url": payload.get("github_url"),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "completed_at": None,
     }

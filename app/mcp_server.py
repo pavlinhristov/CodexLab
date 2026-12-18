@@ -56,9 +56,9 @@ def get_task(task_id: int) -> dict:
 
 
 @mcp.tool()
-def create_task(title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium") -> dict:
+def create_task(title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium", github_url: str | None = None) -> dict:
     """Create a task and save it to the local task file."""
-    payload = TaskCreate(title=title, description=description, priority=priority)
+    payload = TaskCreate(title=title, description=description, priority=priority, github_url=github_url)
     return service.create_task(payload.model_dump())
 
 
@@ -72,9 +72,9 @@ def complete_task(task_id: int) -> dict:
 
 
 @mcp.tool()
-def update_task(task_id: int, title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium") -> dict:
+def update_task(task_id: int, title: str, description: str = "", priority: Literal["low", "medium", "high"] = "medium", github_url: str | None = None) -> dict:
     """Replace a task's editable fields."""
-    payload = TaskCreate(title=title, description=description, priority=priority)
+    payload = TaskCreate(title=title, description=description, priority=priority, github_url=github_url)
     task = service.update_task(task_id, payload.model_dump())
     if task is None:
         raise ValueError("Task not found")

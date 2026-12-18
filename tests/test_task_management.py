@@ -52,6 +52,14 @@ class TaskManagementTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.get('/tasks', params={'priority': 'urgent'})).status_code, 422)
         self.assertEqual((await self.client.put(f'/tasks/{low}', json={'title': 'x'})).status_code, 422)
 
+    async def test_github_links_validate_and_return_status(self):
+        self.assertEqual((await self.client.post('/tasks', json={'title': 'Bad link', 'github_url': 'https://example.com/a'})).status_code, 422)
+        response = await self.client.post('/tasks', json={'title': 'Linked task', 'github_url': 'https://github.com/owner/repo/issues/12'})
+        task_id = response.json()['id']
+        self.assertEqual((await self.client.get(f'/tasks/{task_id}')).json()['github_url'], 'https://github.com/owner/repo/issues/12')
+        with patch('app.mcp_server._github', return_value={'title': 'Issue', 'state': 'open'}):
+            self.assertEqual((await self.client.get(f'/tasks/{task_id}/github')).json()['state'], 'open')
+
 
 if __name__ == '__main__':
     unittest.main()
