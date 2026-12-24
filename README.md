@@ -10,6 +10,10 @@ This is a Codex-first lab. Learners should accomplish each task by prompting Cod
 
 The application is a minimal task manager API built with FastAPI. It stores tasks in a local JSON file and exposes endpoints for listing, creating, and completing tasks.
 
+Use `GET /tasks?q=launch` to find tasks whose title or description contains `launch`, regardless of case. Omit `q` to list tasks without a text filter.
+
+Use `GET /tasks?status=open` to list open tasks or `GET /tasks?status=done` to list completed tasks. When both filters are present, as in `GET /tasks?status=open&q=launch`, tasks must match both.
+
 Canonical repository for this lab: `https://github.com/pavlinhristov/CodexLab`
 
 Estimated time: 30 to 45 minutes.
