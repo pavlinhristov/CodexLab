@@ -1,39 +1,33 @@
-import json
-from pathlib import Path
+from __future__ import annotations
+
+from datetime import datetime, timezone
 from typing import Any
 
-
-DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "tasks.json"
-
-
-def load_tasks() -> list[dict[str, Any]]:
-    """Read all task records from the local JSON data file."""
-    if not DATA_FILE.exists():
-        return []
-
-    with DATA_FILE.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
+from .store import load_tasks, next_task_id, save_tasks, update_task
 
 
-def save_tasks(tasks: list[dict[str, Any]]) -> None:
-    """Persist task records back to disk."""
-    with DATA_FILE.open("w", encoding="utf-8") as handle:
-        json.dump(tasks, handle, indent=2)
-
-
-def update_task(task_id: int, updates: dict[str, Any]) -> dict[str, Any] | None:
-    """Update one task and persist the complete task list."""
+def list_tasks(status: str | None = None, q: str | None = None) -> list[dict[str, Any]]:
+    """Return tasks filtered by optional status and case-insensitive text search."""
     tasks = load_tasks()
+    filtered: list[dict[str, Any]] = []
+    query = q.strip().casefold() if q else ""
 
     for task in tasks:
-        if task["id"] == task_id:
-            task.update(updates)
-            save_tasks(tasks)
-            return task
+        if status and task["status"] != status:
+            continue
 
-    return None
+        if query and not (
+            query in task["title"].casefold()
+            or query in task["description"].casefold()
+        ):
+            continue
+
+        filtered.append(task)
+
+    return filtered
 
 
-def next_task_id(tasks: list[dict[str, Any]]) -> int:
-    """Generate the next numeric ID based on the existing records."""
-    return max((task["id"] for task in tasks), default=0) + 1
+def get_task(task_id: int) -> dict[str, Any] | None:
+    """Find a single task by ID."""
+    tasks = load_tasks()
+    return next((task for task in tasks if task["id"] == task_id), None)
